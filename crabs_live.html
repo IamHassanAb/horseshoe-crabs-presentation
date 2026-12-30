@@ -78,6 +78,10 @@
     .plot.extra { width: auto; margin-top: .35rem; background: transparent; color: var(--ink); font-size: .85rem; padding: .2rem .6rem }
     .method { margin: .55rem 0 .5rem; font-size: .98rem }
     .method span { color: var(--mute) }
+    .reasoning { margin: 0 0 .6rem; padding: .4rem .7rem; border: 1px dashed var(--copper); border-radius: 8px; font-size: .93rem; line-height: 1.38 }
+    .reasoning strong { color: var(--copper) }
+    .reasoning ol { margin: .2rem 0 0; padding-left: 1.15rem }
+    .card.reasoned .plot img { height: clamp(8rem, 24vh, 22rem) }
     .answer { border-left: 5px solid var(--est); padding-left: .8rem }
     .answer.yes { border-color: var(--yes) }
     .answer.no { border-color: var(--no) }
@@ -135,6 +139,7 @@
     <p class="brand">Horseshoe crabs, measured</p>
     <nav id="strip" aria-label="Questions 1 to 16"></nav>
     <button type="button" id="theme" aria-label="Switch between dark and light colours">Light</button>
+    <button type="button" id="full">Full screen</button>
   </header>
   <main id="stops"></main>
   <button type="button" id="pause" aria-pressed="false">Pause motion</button>

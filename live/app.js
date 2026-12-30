@@ -37,12 +37,13 @@
     const src = p => p.includes('/') ? p : PLOTS + p;
     const plots = s.plot.map((p, i) => `<button type="button" class="plot${i ? ' extra' : ''}" data-zoom="${src(p)}" aria-label="Enlarge R plot for question ${s.q}">${i ? 'Show diagnostic plots' : `<img src="${src(p)}" alt="R plot for question ${s.q}" loading="lazy">`}</button>`).join('');
     return `
-      <article class="card question">
+      <article class="card question${s.reasoning ? ' reasoned' : ''}">
         <p class="who">${simTag(s.sim)}<span>Speaker: ${esc(s.speaker)}</span></p>
         <h2><span class="qn">Q${s.q}</span> ${esc(s.ask)}</h2>
         <div class="evidence">
           ${plots}
-          <p class="method"><strong>${esc(s.method)}</strong>${s.h0 ? ` · H₀: ${esc(s.h0)}` : ''}<br><span>Why: ${esc(s.why)}</span></p>
+          <p class="method"><strong>${esc(s.method)}</strong>${s.h0 ? ` · H₀: ${esc(s.h0)}` : ''}${s.why ? `<br><span>Why: ${esc(s.why)}</span>` : ''}</p>
+          ${s.reasoning ? `<div class="reasoning"><strong>${esc(s.reasoning.title)}</strong><ol>${s.reasoning.points.map(p => `<li>${esc(p)}</li>`).join('')}</ol></div>` : ''}
         </div>
         <div class="answer ${s.tone}">
           <p class="stat"><strong>${esc(s.stat)}</strong><span>${esc(s.verdict)}</span></p>
@@ -63,7 +64,7 @@
     el.innerHTML = card(s);
     el.dataset.step = 3;
     if (s.q) {
-      const code = window.RCODE[s.q - 1], box = el.querySelector('textarea');
+      const code = window.RCODE[s.q - 1] + (s.compareCode || ''), box = el.querySelector('textarea');
       box.value = code; box.rows = Math.min(9, code.split('\n').length + 1);
     }
     main.append(el);
@@ -152,6 +153,26 @@
     themeLabel(); window.CrabScene?.setTheme();
   };
   themeLabel();
+
+  // ---------------------------------------------------------- full screen
+  const fullBtn = document.getElementById('full');
+  const enterFull = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exitFull = document.exitFullscreen || document.webkitExitFullscreen;
+  const isFull = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  if (!enterFull) fullBtn.hidden = true; // for example on an iPhone
+  fullBtn.onclick = () => {
+    (isFull() ? exitFull.call(document) : enterFull.call(root))?.catch?.(() => { });
+    fullBtn.blur(); // so the space bar and clicker move the talk, not this button
+  };
+  const fullLabel = () => fullBtn.textContent = isFull() ? 'Exit full screen' : 'Full screen';
+  document.addEventListener('fullscreenchange', fullLabel);
+  document.addEventListener('webkitfullscreenchange', fullLabel);
+  // a new window height moves every card, so stay on the one being presented
+  addEventListener('resize', () => {
+    if (current < 0 || innerWidth <= 900) return;
+    lockUntil = performance.now() + 500;
+    sections[current].scrollIntoView({ behavior: 'instant', block: 'start' });
+  });
 
   const pauseBtn = document.getElementById('pause');
   let paused = false;
